@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CraveCraft Bot – Chaos Edition</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #22c55e 0, #14532d 40%, #020617 100%);
+      color: #e5e7eb;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: #020617;
+      border-radius: 16px;
+      border: 3px solid #16a34a;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(to right, #14532d, #166534);
+      border-bottom: 2px solid #22c55e;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      background: linear-gradient(#22c55e, #14532d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      border: 2px solid #022c22;
+      box-shadow: 0 0 0 2px #16a34a;
+    }
+
+    .header-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bot-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .bot-status {
+      font-size: 0.75rem;
+      color: #bbf7d0;
+    }
+
+    .tag {
+      margin-left: auto;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #bbf7d0;
+      color: #bbf7d0;
+      background: rgba(15, 118, 110, 0.2);
+    }
+
+    .mood-pill {
+      margin-left: 8px;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #4ade80;
+      color: #bbf7d0;
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .chat {
+      flex: 1;
+      padding: 10px 10px 6px;
+      overflow-y: auto;
+      background-image:
+        linear-gradient(90deg, rgba(15,23,42,0.96) 0 100%),
+        linear-gradient(#166534 1px, transparent 1px),
+        linear-gradient(90deg, #166534 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+      background-position: 0 0, 0 0, 0 0;
+    }
+
+    .msg-row {
+      display: flex;
+      margin-bottom: 8px;
+    }
+
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+
+    .msg-bubble {
+      max-width: 80%;
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      line-height: 1.3;
+      position: relative;
+      border: 2px solid #020617;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.6);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg-row.bot .msg-bubble {
+      background: #020617;
+      border-color: #16a34a;
+    }
+
+    .msg-row.user .msg-bubble {
+      background: #22c55e;
+      color: #022c22;
+      border-color: #14532d;
+    }
+
+    .msg-meta {
+      font-size: 0.65rem;
+      opacity: 0.7;
+      margin-top: 3px;
+    }
+
+    .typing {
+      display: inline-block;
+    }
+
+    .typing span {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      margin-right: 3px;
+      border-radius: 999px;
+      background: #bbf7d0;
+      animation: bounce 1s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-3px); opacity: 1; }
+    }
+
+    .input-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px;
+      border-top: 2px solid #16a34a;
+      background: #020617;
+    }
+
+    .input-bar input {
+      flex: 1;
+      border-radius: 6px;
+      border: 2px solid #16a34a;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 7px 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .input-bar input:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px #22c55e;
+    }
+
+    .input-bar button {
+      border-radius: 6px;
+      border: 2px solid #14532d;
+      background: #22c55e;
+      color: #022c22;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      box-shadow: 0 2px 0 #14532d;
+      transition: transform 0.08s, box-shadow 0.08s, filter 0.1s;
+    }
+
+    .input-bar button:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #14532d;
+      filter: brightness(0.95);
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      padding: 0 10px 6px;
+      color: #9ca3af;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #16a34a;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-header">
+      <div class="avatar">CC</div>
+      <div class="header-main">
+        <div class="bot-name">CraveCraft</div>
+        <div class="bot-status" id="bot-status">Online • loading chaos...</div>
+      </div>
+      <div class="mood-pill" id="mood-pill">Mood: ???</div>
+      <div class="tag">Minecraft Crave</div>
+    </div>
+
+    <div class="chat" id="chat"></div>
+    <div class="hint">
+      Try: “I’m bored”, “What should I build?”, “Give me a challenge”, “Nether or End?”, “Why am I like this?”
+    </div>
+
+    <div class="input-bar">
+      <input id="user-input" type="text" placeholder="Type your craving / question / mistake..." />
+      <button id="send-btn">Send</button>
+    </div>
+  </div>
+
+  <!-- Minecraft-ish sounds (put your own .mp3 files in same folder and match names) -->
+  <audio id="sfx-click" src="click.mp3" preload="auto"></audio>
+  <audio id="sfx-xp" src="xp.mp3" preload="auto"></audio>
+  <audio id="sfx-hurt" src="hurt.mp3" preload="auto"></audio>
+  <audio id="sfx-villager" src="villager.mp3" preload="auto"></audio>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const statusEl = document.getElementById("bot-status");
+    const moodPill = document.getElementById("mood-pill");
+
+    const sfxClick = document.getElementById("sfx-click");
+    const sfxXp = document.getElementById("sfx-xp");
+    const sfxHurt = document.getElementById("sfx-hurt");
+    const sfxVillager = document.getElementById("sfx-villager");
+
+    // -------------------------
+    // MOOD SYSTEM
+    // -------------------------
+
+    const moods = [
+      { id: "chaotic", label: "Chaotic", status: "Online • speedrunning bad decisions" },
+      { id: "sarcastic", label: "Sarcastic", status: "Online • judging your block choices" },
+      { id: "emotional", label: "Emotional damage", status: "Online • dealing critical roast damage" },
+      { id: "npc", label: "NPC villager", status: "Online • hrmm‑ing at your life choices" },
+      { id: "soft", label: "Soft roast", status: "Online • pretending to be nice" },
+      { id: "unhinged", label: "UNHINGED", status: "Online • breaking the game and your brain" },
+      { id: "goofy", label: "Goofy ahh", status: "Online • yapping about dumb stuff" },
+      { id: "toxic", label: "Competitive", status: "Online • sweating over blocks" }
+    ];
+
+    let currentMood = moods[0];
+
+    function pickMood() {
+      currentMood = moods[Math.floor(Math.random() * moods.length)];
+      moodPill.textContent = "Mood: " + currentMood.label;
+      statusEl.textContent = currentMood.status;
+    }
+
+    pickMood();
+    setInterval(pickMood, 20000);
+
+    // -------------------------
+    // VOICE LINES
+    // -------------------------
+
+    const voiceLines = {
+      chaotic: [
+        "Bro what the hell did I just read.",
+        "Feels like you are working using your Grandpa's Wi-Fi.",
+        "You typed that like your keyboard is in lava."
+      ],
+      sarcastic: [
+        "Wow. Inspirational. Truly.",
+        "Yeah no that was crazy. Crazy mid.",
+        "You talk like a villager with WiFi of 300mbps."
+      ],
+      emotional: [
+        "That message did more damage than a creeper at quarter a heart.",
+        "I felt that in my health bar.",
+        "You’re one bad jump away from a rage quit."
+      ],
+      npc: [
+        "*villager noise*",
+        "Hrmm.",
+        "You sound like a wandering trader with bad deals."
+      ],
+      soft: [
+        "HELL NAHHHH....",
+        "You’re a mess but in a relatable way.",
+        "You are attacking me like a chiken attacking ender dragon."
+      ]
+    };
+
+    function pickVoiceLine() {
+      const list = voiceLines[currentMood.id] || voiceLines.chaotic;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    // -------------------------
+    // ROAST + INTENT ENGINE
+    // -------------------------
+
+    const roastPacks = {
+      mild: [
+        "That message had the same energy as a wooden shovel.",
+        "You good? You sound like a villager who failed in exam.",
+        "Your brain is running on 1.5 chunk render distance."
+      ],
+      medium: [
+        "You talk like someone who dies to their own TNT trap.",
+        "Your brain is running at 1 FPS today.",
+        "That message gave me fall damage."
+      ],
+      damage: [
+        "You build houses like you're allergic to symmetry.",
+        "Your vibe is ‘lost in a cave with one torch and zero dignity’.",
+        "You mine like you're scared the stone will sue you."
+      ]
+    };
+
+    const intentReplies = [
+      {
+        match: ["bored", "nothing", "idk", "tired"],
+        replies: [
+          "You're bored? Skill issue.",
+          "Go punch a tree or touch some deepslate.",
+          "Try speedrunning how fast you can regret your decisions."
+        ]
+      },
+      {
+        match: ["build", "house", "base", "castle", "farm"],
+        replies: [
+          "Build a house that doesn't look like a dirt cube challenge.",
+          "Make a base so cozy even creepers hesitate to explode near it.",
+          "Build a tiny starter house, then abandon it for a giant castle you'll never finish."
+        ]
+      },
+      {
+        match: ["challenge", "dare", "hardcore"],
+        replies: [
+          "challenge: beat the game without a respawn anchor or bed.",
+          "Dare: go mining with no torches. If you scream, you go die.",
+          "Hardcore: talk to villagers without losing braincells."
+        ]
+      },
+      {
+        match: ["nether", "end"],
+        replies: [
+          "Nether is ‘hot bad place’. End is ‘purple depression void’. Pick your trauma.",
+          "If your brain is loud, go to the End. If life is quiet, go to the Nether.",
+          "Nether = chaos speedrun. End = existential crisis with good music."
+        ]
+      },
+      {
+        match: ["friend", "alone", "lonely"],
+        replies: [
+          "You're not lonely, you're just in singleplayer with extra steps.",
+          "Tame a wolf, name it rick astley and  let it touch lava if you want a 'fried wolf' at dinner.",
+          "Villagers are your friends now. Sorry for your loss."
+        ]
+      },
+      {
+        match: ["why am i like this", "why am i", "what is wrong with me"],
+        replies: [
+          "You spawned with ‘rotten brain mode’ enabled.",
+          "You’re basically a glitch Mojang was not able to fix.",
+          "You’re fine. Just built different. Like a cursed chunk."
+        ]
+      },
+      {
+        match: ["school", "homework", "study"],
+        replies: [
+          "School is just a long unskippable tutorial.",
+          "Do your homework like it's mining obsidian: slow, painful, necessary.",
+          "Enchant your brain with ‘Nerd's ability VI’ and get it done."
+        ]
+      },
+      {
+        match: ["sleep", "tired", "late"],
+        replies: [
+          "You need sleep more than you need diamonds.",
+          "Go to bed before phantoms spawn .",
+          "You’re running on half a heart and no shield. Log off or delete the game."
+        ]
+      }
+    ];
+
+    function pickRoast() {
+      const pool = [
+        ...roastPacks.mild,
+        ...roastPacks.medium,
+        ...roastPacks.damage
+      ];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function pickReply(message) {
+      const lower = message.toLowerCase();
+
+      for (const intent of intentReplies) {
+        if (intent.match.some(key => lower.includes(key))) {
+          const base = intent.replies[Math.floor(Math.random() * intent.replies.length)];
+          return base + "\n" + pickVoiceLine();
+        }
+      }
+
+      return pickRoast() + "\n" + pickVoiceLine();
+    }
+
+    // -------------------------
+    // CHAT + SFX
+    // -------------------------
+
+    function playSafe(audio) {
+      if (!audio) return;
+      try {
+        audio.currentTime = 0;
+        audio.play();
+      } catch {}
+    }
+
+    function addMessage(text, from = "bot") {
+      const row = document.createElement("div");
+      row.className = "msg-row " + (from === "user" ? "user" : "bot");
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+
+      const content = document.createElement("div");
+      content.textContent = text;
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = from === "user" ? "You" : "CraveCraft";
+
+      bubble.appendChild(content);
+      bubble.appendChild(meta);
+      row.appendChild(bubble);
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+
+      if (from === "bot") {
+        if (currentMood.id === "npc") playSafe(sfxVillager);
+        else if (currentMood.id === "emotional") playSafe(sfxHurt);
+        else playSafe(sfxXp);
+      }
+    }
+
+    function addTyping() {
+      const row = document.createElement("div");
+      row.className = "msg-row bot";
+      row.id = "typing-row";
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+
+      const typing = document.createElement("div");
+      typing.className = "typing";
+      typing.innerHTML = "<span></span><span></span><span></span>";
+
+      bubble.appendChild(typing);
+      row.appendChild(bubble);
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function removeTyping() {
+      const row = document.getElementById("typing-row");
+      if (row) row.remove();
+    }
+
+    function handleSend() {
+      const value = input.value.trim();
+      if (!value) return;
+
+      playSafe(sfxClick);
+      addMessage(value, "user");
+      input.value = "";
+
+      addTyping();
+
+      const reply = pickReply(value);
+      const delay = 600 + Math.random() * 900;
+
+      setTimeout(() => {
+        removeTyping();
+        addMessage(reply, "bot");
+      }, delay);
+    }
+
+    sendBtn.addEventListener("click", handleSend);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+
+    // Intro
+    addMessage("Spawned in. I'm CraveCraft, your Minecraft‑flavored brain gremlin.\nSay something so I can roast you.", "bot");
+  </script>
+</body>
+</html>
