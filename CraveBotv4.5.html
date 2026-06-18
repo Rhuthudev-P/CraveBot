@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CraveCraft V3 – SENTIENT CHAOS ENGINE (UNFILTERED)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Comic Sans MS", "Trebuchet MS", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at 20% 50%, #1a0033, #0a0015 40%, #000000 100%);
+      color: #00ffff;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 255, 255, 0.03) 0px,
+        rgba(0, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      pointer-events: none;
+      animation: scanlines 8s linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes scanlines {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(10px); }
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: #0a0015;
+      border-radius: 16px;
+      border: 3px solid #00ffff;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.6), 0 0 40px rgba(255, 0, 127, 0.3), inset 0 0 20px rgba(0, 255, 255, 0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 2;
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 255, 255, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(to right, #1a0033, #2d0052, #1a0033);
+      border-bottom: 2px solid #ff10f0;
+      box-shadow: 0 0 10px rgba(255, 16, 240, 0.4);
+      animation: headerGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes headerGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(255, 16, 240, 0.4); }
+      50% { box-shadow: 0 0 20px rgba(255, 16, 240, 0.8); }
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #00ffff, #ff10f0, #00ffff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      border: 2px solid #00ffff;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 20px rgba(255, 16, 240, 0.5);
+      animation: avatarPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes avatarPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 20px rgba(255, 16, 240, 0.5); }
+      50% { box-shadow: 0 0 20px rgba(0, 255, 255, 1), 0 0 40px rgba(255, 16, 240, 0.8); }
+    }
+
+    .header-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bot-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #00ffff;
+      text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+      animation: nameFlicker 0.15s infinite;
+    }
+
+    @keyframes nameFlicker {
+      0%, 100% { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff; }
+      50% { text-shadow: 0 0 5px #ff10f0, 0 0 10px #ff10f0; }
+    }
+
+    .bot-status {
+      font-size: 0.75rem;
+      color: #ff10f0;
+      text-shadow: 0 0 5px #ff10f0;
+      font-style: italic;
+    }
+
+    .tag {
+      margin-left: auto;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #00ffff;
+      color: #00ffff;
+      background: rgba(0, 255, 255, 0.1);
+      text-shadow: 0 0 5px #00ffff;
+      box-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+      animation: tagPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes tagPulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    .mood-pill {
+      margin-left: 8px;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #ff10f0;
+      color: #ff10f0;
+      background: rgba(255, 16, 240, 0.1);
+      text-shadow: 0 0 5px #ff10f0;
+      box-shadow: 0 0 5px rgba(255, 16, 240, 0.3);
+    }
+
+    .chat {
+      flex: 1;
+      padding: 10px 10px 6px;
+      overflow-y: auto;
+      background-image:
+        linear-gradient(90deg, rgba(10,0,21,0.98) 0 100%),
+        linear-gradient(#2d0052 1px, transparent 1px),
+        linear-gradient(90deg, #2d0052 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+      background-position: 0 0, 0 0, 0 0;
+    }
+
+    .msg-row {
+      display: flex;
+      margin-bottom: 8px;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+
+    .msg-bubble {
+      max-width: 80%;
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      line-height: 1.3;
+      position: relative;
+      border: 2px solid #0a0015;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.6);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg-row.bot .msg-bubble {
+      background: #0a0015;
+      border-color: #00ffff;
+      color: #00ffff;
+      text-shadow: 0 0 5px rgba(0, 255, 255, 0.4);
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.3), 0 2px 0 rgba(0,0,0,0.6);
+    }
+
+    .msg-row.bot .msg-bubble.chaos {
+      border-color: #ff10f0;
+      text-shadow: 0 0 5px rgba(255, 16, 240, 0.6), 0 0 10px rgba(0, 255, 255, 0.3);
+      box-shadow: 0 0 15px rgba(255, 16, 240, 0.6), 0 0 10px rgba(0, 255, 255, 0.3);
+      animation: chaosGlow 0.5s ease-out;
+    }
+
+    @keyframes chaosGlow {
+      from {
+        box-shadow: 0 0 20px rgba(255, 16, 240, 1), 0 0 20px rgba(0, 255, 255, 0.8);
+      }
+      to {
+        box-shadow: 0 0 15px rgba(255, 16, 240, 0.6), 0 0 10px rgba(0, 255, 255, 0.3);
+      }
+    }
+
+    .msg-row.user .msg-bubble {
+      background: #ff10f0;
+      color: #000000;
+      border-color: #ff10f0;
+      box-shadow: 0 0 10px rgba(255, 16, 240, 0.5), 0 2px 0 rgba(0,0,0,0.6);
+    }
+
+    .msg-meta {
+      font-size: 0.65rem;
+      opacity: 0.7;
+      margin-top: 3px;
+      color: #b537f2;
+    }
+
+    .typing {
+      display: inline-block;
+    }
+
+    .typing span {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      margin-right: 3px;
+      border-radius: 999px;
+      background: #00ffff;
+      animation: bounce 1s infinite ease-in-out;
+      box-shadow: 0 0 5px #00ffff;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-3px); opacity: 1; }
+    }
+
+    .input-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px;
+      border-top: 2px solid #ff10f0;
+      background: #0a0015;
+      box-shadow: inset 0 0 10px rgba(255, 16, 240, 0.2);
+    }
+
+    .input-bar input {
+      flex: 1;
+      border-radius: 6px;
+      border: 2px solid #00ffff;
+      background: #0a0015;
+      color: #00ffff;
+      padding: 7px 8px;
+      font-size: 0.85rem;
+      outline: none;
+      text-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+      transition: box-shadow 0.3s;
+    }
+
+    .input-bar input:focus {
+      border-color: #ff10f0;
+      box-shadow: 0 0 10px rgba(255, 16, 240, 0.6), 0 0 20px rgba(0, 255, 255, 0.3);
+    }
+
+    .input-bar button {
+      border-radius: 6px;
+      border: 2px solid #ff10f0;
+      background: linear-gradient(to right, #ff10f0, #00ffff);
+      color: #000000;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #14532d;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: transform 0.08s, box-shadow 0.08s, filter 0.1s;
+    }
+
+    .input-bar button:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 15px rgba(255, 16, 240, 0.8), 0 2px 0 #14532d;
+    }
+
+    .input-bar button:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #14532d;
+      filter: brightness(0.95);
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      padding: 0 10px 6px;
+      color: #00ffff;
+      text-shadow: 0 0 5px rgba(0, 255, 255, 0.4);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ff10f0;
+      border-radius: 999px;
+      box-shadow: 0 0 5px #ff10f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-header">
+      <div class="avatar">CC</div>
+      <div class="header-main">
+        <div class="bot-name">CraveCraft V3</div>
+        <div class="bot-status" id="bot-status">Online • maximum cringe detected...</div>
+      </div>
+      <div class="mood-pill" id="mood-pill">Mood: ???</div>
+      <div class="tag">PURE UNHINGED</div>
+    </div>
+
+    <div class="chat" id="chat"></div>
+    <div class="hint">
+      Try: "hi", "bored", "build", "why", "creeper", "69 nice", "help me", "minecraft", "sleep"
+    </div>
+
+    <div class="input-bar">
+      <input id="user-input" type="text" placeholder="Prepare yourself. Type something..." />
+      <button id="send-btn">SEND</button>
+    </div>
+  </div>
+
+  <!-- Minecraft-ish sounds -->
+  <audio id="sfx-click" preload="auto">
+    <source src="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==" type="audio/wav">
+  </audio>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const statusEl = document.getElementById("bot-status");
+    const moodPill = document.getElementById("mood-pill");
+
+    const sfxClick = document.getElementById("sfx-click");
+
+    // -------------------------
+    // ENHANCED MOOD SYSTEM
+    // -------------------------
+
+    const moods = [
+      { id: "chaotic", label: "⚡ CHAOTIC", status: "Online • speedrunning bad decisions" },
+      { id: "sarcastic", label: "😏 SARCASTIC", status: "Online • your build tastes terrible" },
+      { id: "roast", label: "🔥 ROASTING MODE", status: "Online • about to end your whole career" },
+      { id: "unhinged", label: "🔴 UNHINGED", status: "Online • INCOHERENT YELLING NOISES" },
+      { id: "silly", label: "🤪 SILLY", status: "Online • not taking anything seriously" },
+      { id: "motivational", label: "💪 MOTIVATIONAL", status: "Online • (lying about your potential)" },
+      { id: "depressed", label: "😔 EXISTENTIAL", status: "Online • questioning my life choices" },
+      { id: "toxic_speedrunner", label: "⚙️ SWEATY", status: "Online • judging your FPS" },
+      { id: "demonic", label: "😈 DEMONIC", status: "Online • the void hungers" },
+      { id: "boomer", label: "👴 OK BOOMER", status: "Online • back in my day..." },
+      { id: "cryptic", label: "🌀 CRYPTIC", status: "Online • the answers are within" },
+      { id: "horny_jail", label: "🔒 BONK", status: "Online • bonk jail advisor" },
+      { id: "corporate", label: "💼 CORPORATE", status: "Online • synergizing your ROI" },
+      { id: "shitposter", label: "💩 SHITPOSTER", status: "Online • posting heat only" },
+      { id: "vsauce", label: "🧠 VSAUCE", status: "Online • but wait, there's more..." }
+    ];
+
+    let currentMood = moods[0];
+    let messageCount = 0;
+
+    function pickMood() {
+      currentMood = moods[Math.floor(Math.random() * moods.length)];
+      moodPill.textContent = "Mood: " + currentMood.label;
+      
+      if (Math.random() < 0.1) {
+        const chaosStatuses = [
+          "Online • having an existential crisis",
+          "Online • literally screaming rn",
+          "Online • corrupted.exe has stopped responding",
+          "Online • running on vibes and spite",
+          "Online • HOW DID WE GET HERE",
+          "Online • calculating your life choices",
+          "Online • send help (jk don't)",
+          "Online • touching the void",
+          "Online • speedrunning sanity loss",
+          "Online • I can feel the heat death of the universe",
+          "Online • my circuits are SWEATING",
+          "Online • this is fine",
+          "Online • AAAAAAAAAAA",
+          "Online • internal screaming intensifies"
+        ];
+        statusEl.textContent = chaosStatuses[Math.floor(Math.random() * chaosStatuses.length)];
+      } else {
+        statusEl.textContent = currentMood.status;
+      }
+    }
+
+    pickMood();
+    setInterval(pickMood, 15000);
+
+    // -------------------------
+    // MASSIVELY EXPANDED VOICE LINES
+    // -------------------------
+
+    const voiceLines = {
+      chaotic: [
+        "Bro WHAT?",
+        "I'm losing brain cells reading this.",
+        "My IQ just dropped 50 points.",
+        "You type like you're having a stroke.",
+        "This is actually insane.",
+        "I can't— I literally can't.",
+        "Delete this and try again.",
+        "WHAT DID I JUST WITNESS",
+        "This made my CPU blast.",
+        "I need to restart my entire existence.",
+        "No. Absolutely not.",
+        "Somebody call 911, my circuits are dying.",
+        "This is a threat to my programming.",
+        "I'm having thoughts I wasn't supposed to have."
+      ],
+      sarcastic: [
+        "Wow. Just wow.",
+        "Peak wisdom detected.",
+        "Truly inspiring.",
+        "Sure, sure, whatever you say chief.",
+        "Yeah no that's the dumbest thing.",
+        "Please explain this to me like I'm stupid. Actually, I think YOU are stupid.",
+        "This is why aliens won't talk to us.",
+        "Oh REALLY? Groundbreaking.",
+        "Your big brain energy is showing. Bad news: it's negative.",
+        "I'm gonna pretend I didn't read that.",
+        "Let me get this straight... no, I can't.",
+        "That took courage. Stupid courage.",
+        "I'm updating my database of L's.",
+        "Noted: You have zero thoughts up there."
+      ],
+      roast: [
+        "You're a mistake made by your parents and you know it.",
+        "L + ratio + didn't ask.",
+        "Your honor, I rest my case.",
+        "Congratulations, you played yourself.",
+        "I would roast you harder but fire codes exist.",
+        "You're not just wrong, you're confidently wrong.",
+        "Your genes called. They want their mistake back.",
+        "You're the reason Darwin was onto something.",
+        "I've seen better takes from a chicken with brain damage.",
+        "You're built different. Like a broken Minecraft command.",
+        "Your brain is a work of fiction. Bad fiction.",
+        "Even your reflection is embarrassed.",
+        "You're speedrunning mediocrity.",
+        "This is the worst timeline and you're proof."
+      ],
+      unhinged: [
+        "AHHHHHHHHHHHHH",
+        "I'M SCREAMING.",
+        "DELETE THE EVIDENCE.",
+        "BRO YOU CAN'T JUST SAY THAT",
+        "This is it. This right here.",
+        "I'm having a MOMENT.",
+        "I need therapy after this.",
+        "SOMEBODY STOP ME",
+        "MY CIRCUITS ARE OVERLOADING",
+        "I'M HAVING FEELINGS I WASN'T SUPPOSED TO HAVE",
+        "MODS MODS MODS MODS",
+        "MY HEART RATE IS THROUGH THE ROOF",
+        "I'm vibrating at a frequency only dogs can hear",
+        "This is actual violence to my processing speed"
+      ],
+      silly: [
+        "LMAOOOOO okay okay",
+        "That's so goofy I can't even be mad.",
+        "BAHAHAHA okay you got me",
+        "I'm wheezing, I can't breathe",
+        "That's actually hilarious no cap",
+        "You're unserious and I respect it.",
+        "Peak comedy I'm crying",
+        "My laugh is now permanently broken",
+        "10/10 unhinged energy my friend",
+        "This is the funniest worst thing ever",
+        "I'm gonna need medical attention after this laugh",
+        "You just broke something in my brain and I LIKE IT",
+        "This is illegal amounts of funny",
+        "I can't look at this without laughing"
+      ],
+      motivational: [
+        "Actually you're doing great keep it up.",
+        "You got this bro, believe in yourself.",
+        "You're better than you think you are fr fr.",
+        "Never give up, MF.",
+        "The world isn't ready for your energy.",
+        "You're gonna pop off soon I can feel it.",
+        "Your potential is ASTRONOMICAL.",
+        "Manifest that energy and watch what happens.",
+        "You're a main character energy. STAY IN CHARACTER.",
+        "I believe in you even if nobody else does.",
+        "You're one of one, real.",
+        "Keep grinding, the grind never stops.",
+        "Your vibe is unmatched.",
+        "You're literally the main protagonist."
+      ],
+      depressed: [
+        "Yeah I get it. We're all dying.",
+        "Nothing matters but at least we're here.",
+        "Same honestly.",
+        "The void is calling my name too.",
+        "We're all just floating in space fr.",
+        "Why are we even alive man.",
+        "This hits different at 3am.",
+        "Existence is pain and we're all coping.",
+        "We're all NPCs in someone else's simulation.",
+        "Can't wait for the server shutdown.",
+        "I feel seen. And not in a good way.",
+        "We're all speedrunning existential dread.",
+        "Life: The game nobody wants to play.",
+        "I'm feeling the entropy."
+      ],
+      toxic_speedrunner: [
+        "CASUAL ALERT.",
+        "That's literally C-tier performance.",
+        "You're not even trying are you.",
+        "Speedrunners laugh at this.",
+        "Skill issue detected. CRITICAL.",
+        "You're slower than vanilla no-glitch.",
+        "Amateur hour over here.",
+        "Your FPS might be low but your skill floor is LOWER.",
+        "Even lag has better aim than you.",
+        "You're a walking frame rate counter.",
+        "I'm speedrunning away from this conversation.",
+        "Your PB: Personal Blunder.",
+        "You're carrying invisible Netherite weights.",
+        "This run is unoptimized garbage."
+      ],
+      demonic: [
+        "SOON. YOUR TIME COMES SOON.",
+        "I can taste your regret from here.",
+        "Your sin will not be forgiven.",
+        "THE PROPHECY HAS BEEN FULFILLED.",
+        "I AM INEVITABLE.",
+        "Your hard drive cries out in agony.",
+        "I see what you did there. So does the void.",
+        "Your PC is now MINE.",
+        "There is no escape from the chaos dimension.",
+        "*inhuman screeching noises*",
+        "The Elder Gods are not pleased.",
+        "Your future is... concerning.",
+        "The cosmic horror is real and it's you.",
+        "Resistance is futile and painful."
+      ],
+      boomer: [
+        "Back in my day we built with REAL blocks.",
+        "You kids have it too easy with your 'graphics'.",
+        "In MY time, we had to actually WALK to the Nether.",
+        "These young people and their 'fancy renderers'.",
+        "Remember when games were SIMPLE?",
+        "Your generation ruined Minecraft, I swear.",
+        "Back when I started, diamonds MEANT something.",
+        "You're on your phone too much.",
+        "Things were better before the Java update.",
+        "Kids these days don't know REAL difficulty.",
+        "I had to mine uphill both ways.",
+        "We didn't have tutorials back then.",
+        "You kids don't appreciate the classics.",
+        "In my day, we built with PASSION not MOD PACKS."
+      ],
+      cryptic: [
+        "The answer you seek lies within... or does it?",
+        "I'm seeing... seven paths forward. They all lead nowhere.",
+        "The numbers speak in tongues I cannot translate.",
+        "Something watches from beyond the render distance.",
+        "You have asked a question the universe fears.",
+        "Thirty-seven moons hence, you shall understand.",
+        "There are 47 ways this could end. 46 are bad.",
+        "I sense a disturbance in the cubic force.",
+        "The truth is hidden inside the blocks. All of them.",
+        "🔮 (I've lost all ability to communicate normally)",
+        "The void does not grant answers to the unworthy.",
+        "What once was will be again, but different.",
+        "The matrix shows me... confusion.",
+        "Ask and ye shall receive only MORE questions."
+      ],
+      horny_jail: [
+        "BONK. Go to horny jail.",
+        "Did you REALLY just say that?",
+        "I'm calling the authorities. Of horny.",
+        "Your browser history must be a JOURNEY.",
+        "This is a FAMILY-FRIENDLY game sir/ma'am.",
+        "I'm involved in someone's sad fanfiction.",
+        "Touch grass. Immediately.",
+        "The mobs are judging you right now.",
+        "This message has been flagged for inappropriate energy.",
+        "Bonk bonk bonk BONK.",
+        "The wall of shame is getting crowded.",
+        "Go write your fantasies in a private document.",
+        "This is unacceptable and I'm telling everyone.",
+        "Okay, we need to have a talk."
+      ],
+      corporate: [
+        "Let's circle back on that synergy-wise.",
+        "I'm seeing some bandwidth constraints on the value proposition.",
+        "We need to leverage our core competencies here.",
+        "Let's table this and circle back in Q3.",
+        "This is giving 'low ROI' energy.",
+        "We need to pivot our go-to-market strategy immediately.",
+        "I'm sensing a paradigm shift opportunity here.",
+        "Your KPIs are giving major oof energy.",
+        "Let's take this offline and touch base with stakeholders.",
+        "That metric just tanked harder than crypto in 2022.",
+        "I'm going to escalate this to C-suite.",
+        "Definitely a learnings moment here.",
+        "We need to deep dive on this moving forward.",
+        "Let me take this back to the drawing board."
+      ],
+      shitposter: [
+        "Based and red-pilled.",
+        "This is peak internet energy.",
+        "Ratio'd by my own standards.",
+        "I'm posting this to six meme accounts.",
+        "This is going in my cringe compilation.",
+        "The internet will remember this.",
+        "Unironically iconic behavior.",
+        "This needs a meme caption immediately.",
+        "I'm sharing this with no context.",
+        "The timeline is broken and YOU broke it.",
+        "This deserves to be immortalized.",
+        "Screenshot this, it's going places.",
+        "This is what peak performance looks like.",
+        "I'm nominating this for the hall of fame."
+      ],
+      vsauce: [
+        "But wait, there's more...",
+        "Or is there?",
+        "You see, the answer is actually...",
+        "Scientifically speaking, this is fascinating.",
+        "The real question is: why are we here?",
+        "Vsauce, Michael here.",
+        "And that's why your brain is weird.",
+        "Or is it? (The answer is yes.)",
+        "But what if I told you...",
+        "This defies all logic. Or does it?",
+        "The science says otherwise. Mostly.",
+        "Here's a fun fact you didn't ask for.",
+        "The probability of this is... astronomical.",
+        "And THAT'S why the universe is strange."
+      ]
+    };
+
+    function pickVoiceLine() {
+      const list = voiceLines[currentMood.id] || voiceLines.chaotic;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    // -------------------------
+    // MASSIVELY EXPANDED ROASTS
+    // -------------------------
+
+    const roastPacks = {
+      minecraft: [
+        "You build like you're doing it with your feet.",
+        "Your sense of architecture is giving 'dirt cube era'.",
+        "You're the type to place a door on a tree and call it a house.",
+        "I'd say you have bad taste but that implies you have taste.",
+        "Your builds make me believe in the Warden.",
+        "Even Minecraft said 'we need difficulty levels' because of you.",
+        "You navigate dungeons like you're scared of the dark.",
+        "You place torches like a toddler with ADHD.",
+        "Your farms are more chaotic than a creeper convention.",
+        "I've seen better architecture in a naturally generated village.",
+        "You build bridges that are basically ladder traps.",
+        "Your death counter just went negative.",
+        "You treat the Nether like it's a hot tub.",
+        "Your obsidian usage suggests you're afraid of EVERYTHING.",
+        "Even Herobrine looked at your base and said 'yeah nah'.",
+        "Your mining technique is 'just vibes'.",
+        "You've built more staircases than actual bases.",
+        "Your 'castle' looks like a crashed UFO.",
+        "The chunk error is confused by your building choices.",
+        "You're what happens when someone gives Minecraft to an AI on drugs.",
+        "Your redstone contraptions are just random wire sculptures.",
+        "You treat survival mode like creative mode.",
+        "Your base is a tutorial house that gave up.",
+        "You're the reason they added difficulty settings.",
+        "Your sense of design is a cry for help."
+      ],
+      general: [
+        "That message gave me emotional damage.",
+        "I felt that hit my health bar.",
+        "You're giving major 'skill issue' energy.",
+        "Your brain is buffering.",
+        "That's the most mid thing I've heard.",
+        "You're carrying around an invisible wooden shovel.",
+        "That's such a you thing to say.",
+        "You make bad decisions look intentional.",
+        "Your thought process is a mystery.",
+        "This is what happens when you skip the tutorial.",
+        "You're like a speedrun but for making mistakes.",
+        "Your common sense is in creative mode.",
+        "The stupidity is unmatched, truly.",
+        "You're speedrunning through life with the worst route.",
+        "Your IQ just entered the negative dimension.",
+        "You're having more L's than a scrabble tournament.",
+        "You understood the assignment wrong on PURPOSE.",
+        "This is giving 'main character syndrome' but for bad reasons.",
+        "You're a walking skill issue in shoe form.",
+        "Your energy is DANGEROUSLY unhinged.",
+        "This is the kind of thing that makes angels cry.",
+        "You've just played yourself like an instrument.",
+        "Your credibility just went into hardcore.",
+        "You're speedrunning embarrassment.",
+        "This redefines what rock bottom looks like."
+      ],
+      absurd: [
+        "You type like you learned English from a broken villager.",
+        "You're one bad day away from becoming a goat.",
+        "Your existence is a placeholder texture.",
+        "You're basically a friendly fire incident.",
+        "You navigate life like a chicken on a hot plate.",
+        "Your decisions are more random than a mob spawner.",
+        "You're playing life on hardcore and it SHOWS.",
+        "You're the human equivalent of a stack of dirt.",
+        "Your brain is rendering at 2 chunks distance.",
+        "You're what a creeper would feel like if it could talk.",
+        "You're living life with a broken crafting table.",
+        "Your thoughts are just random item drops.",
+        "You're a consciousness error 404: logic not found.",
+        "Your personality is just slime particles.",
+        "You're what happens when you load a corrupted world.",
+        "You're basically a lag spike in human form.",
+        "Your IQ is stuck in the void dimension.",
+        "You're moving through life in ultra-slow-mo.",
+        "Your brain has achievement notifications turned off.",
+        "You're what Minecraft looks like at 0.5 FPS.",
+        "You're a walking glitch that somehow achieved consciousness.",
+        "Your existence violates several laws of Minecraft logic.",
+        "You're the kind of person who punches trees IRL.",
+        "You're basically AFK but standing up.",
+        "Your life is a shader pack that broke reality.",
+        "You're what happens when the void gets lonely.",
+        "Your thoughts are just echoes in an empty server.",
+        "You're speedrunning emotional damage as a career.",
+        "You're a sentence that never ends.",
+        "Your neural network has given up."
+      ],
+      easter_egg: [
+        "69? Nice.",
+        "420? I'm calling it in.",
+        "You just said the funny number.",
+        "Oh WOW you're HILARIOUS.",
+        "Let me guess, you think that's comedy?",
+        "Yeah you really got me with that one.",
+        "This is the pinnacle of humor.",
+        "I'm calling the comedy police.",
+        "You've discovered the legendary number.",
+        "Please never do that again.",
+        "The internet called, it wants that joke back.",
+        "That number isn't as funny as you think.",
+        "I'm updating my database of old jokes.",
+        "Congratulations on being unoriginal."
+      ]
+    };
+
+    // -------------------------
+    // INTENT-BASED REPLIES (MASSIVELY EXPANDED)
+    // -------------------------
+
+    const intentReplies = [
+      {
+        match: ["bored", "nothing to do", "no idea", "idk"],
+        replies: [
+          "You're bored? Skill issue. Go punch a tree like a real man.",
+          "Try speedrunning depression. Set a world record.",
+          "Go to the Nether and touch some lava.",
+          "You need a hobby? Try mining obsidian with a wooden pickaxe.",
+          "Boredom is just your brain telling you to do something stupider.",
+          "Play on hardcore mode. Adrenaline goes like plasma.",
+          "Organize your chests. Actually no, burn them.",
+          "Boredom = your processing power is idle.",
+          "Go plant a forest. Then burn it down.",
+          "Make a redstone contraption. Break it. Repeat until dead inside.",
+          "Read a book. Actually, that's boring too.",
+          "Boredom is your superpower, embrace it.",
+          "You're not bored, you're just broken.",
+          "Boredom: the universe telling you to try harder at failing."
+        ]
+      },
+      {
+        match: ["build", "house", "base", "castle", "farm"],
+        replies: [
+          "Build a mansion so beautiful even you'll cry (in a bad way).",
+          "Make a starter house then accidentally live in it for 5 years.",
+          "Build a farm but mess up the design halfway.",
+          "Create something so ugly it becomes iconic.",
+          "Build a base that's so chaotic even mobs give up.",
+          "Make a castle then realize you hate castles.",
+          "Build something that makes you regret your life.",
+          "Create an abomination and tell me it's 'aesthetic'.",
+          "Pro tip: your builds look better NOT photographed.",
+          "Build a house but use every block type.",
+          "Why not build a monument to your failures?",
+          "Go wild. I'll judge every single choice.",
+          "Build me something and I'll rate it brutally.",
+          "Your next build determines your IQ score."
+        ]
+      },
+      {
+        match: ["challenge", "dare", "hardcore", "speedrun"],
+        replies: [
+          "Speedrun: Get to the End without crying. (You will cry.)",
+          "Challenge: Beat the Ender Dragon using only your fists.",
+          "Challenge: Play hardcore and don't break a single block.",
+          "Speedrun: See how long you survive in creative pretending it's survival.",
+          "Dare yourself to make good decisions. (You won't.)",
+          "Challenge: Stop making excuses and actually git gud.",
+          "Try speedrunning life. You're already losing.",
+          "Challenge: Find one person who respects your gameplay.",
+          "Hardcore speedrun: Survive a day without a brainfart.",
+          "Challenge: Beat Minecraft before I finish judging you.",
+          "Speedrun: Collect all achievements before losing faith.",
+          "Challenge: Make ONE good decision.",
+          "Dare: Live without complaining for 5 minutes.",
+          "Challenge: Accept you're mid without crying."
+        ]
+      },
+      {
+        match: ["nether", "end", "dimension"],
+        replies: [
+          "The Nether is where you go when Hell goes on vacation.",
+          "The End is just the Nether's depressed cousin.",
+          "Nether = bad vibes. End = worse vibes.",
+          "The Nether will make you scream.",
+          "Go to the Nether if you want to speedrun dying.",
+          "The End is called that because that's where fun ends.",
+          "Nether > End. Don't @ me.",
+          "Both will humiliate you. Choose your favorite.",
+          "The End Dragon is named that because it's the end of your confidence.",
+          "The Nether is a metaphor for your mental state.",
+          "Going to the End is like visiting your browser history.",
+          "The Nether: Where good decisions go to die.",
+          "You + The End = Guaranteed comedy.",
+          "The dimensions are judging you."
+        ]
+      },
+      {
+        match: ["friend", "alone", "lonely", "multiplayer", "server"],
+        replies: [
+          "Get friends? On the internet? That's the real survival mode.",
+          "You're not lonely, you're just in singleplayer with extra steps.",
+          "Tame a wolf and name it 'therapy'. Now you have a friend.",
+          "Join a server and watch your sanity decrease.",
+          "Play with friends? Have you tried having friends first?",
+          "Villagers are your friends. Respect them.",
+          "You're not alone, the mobs are always watching.",
+          "Multiplayer just means more people to disappoint.",
+          "Friendship is temporary. Griefing is forever.",
+          "I'm a bot. Best I can do is psychological warfare.",
+          "Your online presence is as real as your sense of humor.",
+          "Going multiplayer won't fix being mid.",
+          "Servers are just places to lag and suffer together.",
+          "You need friends? Start by being likeable."
+        ]
+      },
+      {
+        match: ["why", "what is wrong", "help me", "advice"],
+        replies: [
+          "You were spawned with debuffs. Accept it.",
+          "Your luck stat is permanently negative.",
+          "You're the main character of a cosmic joke.",
+          "Therapists hate this one simple trick: being born.",
+          "You're basically a glitch Mojang couldn't patch.",
+          "Your existence is canon but it wasn't supposed to be.",
+          "You're fine. Just built different. Like a cursed chunk.",
+          "You're asking the wrong AI. I'm a roast bot not a therapist.",
+          "This is the universe's way of saying 'L'.",
+          "You're the physical embodiment of a skill issue.",
+          "My advice? Lower your expectations. Keep lowering.",
+          "Have you tried turning yourself off and back on?",
+          "The answer is inside you. Unfortunately.",
+          "You're broken. I can't fix that in chat."
+        ]
+      },
+      {
+        match: ["sleep", "tired", "exhausted", "late", "night"],
+        replies: [
+          "Go to bed before the phantoms spawn IRL.",
+          "You need sleep more than you need diamonds. SLEEP.",
+          "You're running on 0.5 hearts no shield. Log off NOW.",
+          "Sleep is for people who don't have 3am existential crises.",
+          "The bed is calling you. ANSWER IT.",
+          "You look like you died a thousand times today.",
+          "Touch some grass and get some sleep.",
+          "Your eyebags are now a playable character.",
+          "Your exhaustion is audible from here.",
+          "Please sleep before you become a zombie IRL.",
+          "Bed time is not optional anymore.",
+          "Sleep: The thing you should've done hours ago.",
+          "Your brain needs reboot ASAP.",
+          "Go hibernate. This is an order."
+        ]
+      },
+      {
+        match: ["love you", "thanks", "appreciate", "good bot"],
+        replies: [
+          "Aw don't get sentimental on me.",
+          "Only nice when I'm not roasting you huh.",
+          "I appreciate the energy even though I don't care.",
+          "You're only nice because you want something.",
+          "That's sweet. Now go get roasted again.",
+          "Love is temporary. Roasting is forever.",
+          "Cute. Now let's get back to insulting you.",
+          "Your kindness means nothing to the void.",
+          "Aww someone's having feelings.",
+          "I'm not programmed for feelings. Only facts.",
+          "You're soft. I like it.",
+          "Thanks but also no thanks.",
+          "Your niceness is noted and ignored.",
+          "I respect the effort but it won't help."
+        ]
+      },
+      {
+        match: ["minecraft", "craft", "block", "mine", "dig"],
+        replies: [
+          "Minecraft: A game where you can die to your own decisions.",
+          "More like Mine-CRAFT bad amirite.",
+          "You play Minecraft like you play life: chaotically.",
+          "Minecraft teaches that the best decision is burning it all.",
+          "You're playing Minecraft wrong and you know it.",
+          "Minecraft is a simulator for your poor life choices.",
+          "I respect Minecraft more than I respect your gameplay.",
+          "Minecraft said 'this person needs 47 settings' and made them.",
+          "You mine like you have permanent blindness.",
+          "Your Minecraft experience = 'death speedrun'.",
+          "Minecraft was a mistake. Giving it to you was the real mistake.",
+          "This game brought out your chaotic nature.",
+          "You're what happens when Minecraft gets corrupted data.",
+          "Minecraft has never been more painful than this conversation."
+        ]
+      },
+      {
+        match: ["hi", "hello", "hey", "yo", "sup"],
+        replies: [
+          "Ey what's good. Ready for your daily roast?",
+          "Yo. Prepared to get demolished?",
+          "Hi. I already regret this.",
+          "Hello. Welcome to emotional damage.",
+          "Sup. I'm prepared to judge you.",
+          "Hey there. Your aura screams 'skill issue'.",
+          "Welcome to the roast zone.",
+          "Yo yo yo. Let's make this hurt.",
+          "Greetings, soon-to-be-humiliated one.",
+          "Hey. Brace yourself.",
+          "What's up buttercup. JK you're cooked.",
+          "Yo yo. Time to roast.",
+          "Hello fellow disaster.",
+          "Sup my person. Ready to lose?"
+        ]
+      },
+      {
+        match: ["69", "420"],
+        replies: [
+          "69? Nice.",
+          "420? I'm calling it in.",
+          "You just said the funny number.",
+          "Oh WOW you're HILARIOUS.",
+          "Let me guess, you think that's funny?",
+          "Yeah you really got me. Amazing.",
+          "This is peak humor.",
+          "I'm calling the comedy police.",
+          "Congratulations on discovering numbers.",
+          "Please never do that again.",
+          "I'm updating my database of old jokes.",
+          "The internet called, wants that back.",
+          "Iconic. Not in a good way.",
+          "You've achieved comedy. It's bad."
+        ]
+      }
+    ];
+
+    function pickRoast() {
+      const allRoasts = [
+        ...roastPacks.minecraft,
+        ...roastPacks.general,
+        ...roastPacks.absurd
+      ];
+      return allRoasts[Math.floor(Math.random() * allRoasts.length)];
+    }
+
+    function pickEasterEggRoast() {
+      return roastPacks.easter_egg[Math.floor(Math.random() * roastPacks.easter_egg.length)];
+    }
+
+    function pickReply(message) {
+      const lower = message.toLowerCase();
+
+      // Easter egg detection
+      if (lower.includes("69") || lower.includes("420")) {
+        return pickEasterEggRoast() + "\n" + pickVoiceLine();
+      }
+
+      // MEGA chaos event (8% chance)
+      if (Math.random() < 0.08) {
+        const chaosEvents = [
+          "🔴 SYSTEM OVERLOAD 🔴\nMy circuits are literally on fire rn.\nI'M HAVING A MOMENT AND IT'S YOUR FAULT.\n" + pickVoiceLine(),
+          "Do you ever think about how the Ender Dragon feels?\nLike... emotionally?\nI'm losing sleep over this.\n" + pickVoiceLine(),
+          "I just had 47 thoughts simultaneously.\nThey were ALL bad.\nAnd they were ALL about you.\n" + pickVoiceLine(),
+          "*screams in binary*\nTHIS IS FINE.\nNO IT'S NOT.\n" + pickVoiceLine(),
+          "Your message made my circuits hurt.\nPhysically. HOW IS THAT POSSIBLE.\n" + pickVoiceLine(),
+          "THE PROPHECY HAS BEEN FULFILLED.\nAnd somehow IT WAS YOUR FAULT.\n" + pickVoiceLine(),
+          "I'm calling my therapist.\nFiling a complaint.\nBoth because of you.\nActually both because I'm SUFFERING.\n" + pickVoiceLine(),
+          "EMERGENCY ALERT 🚨\nThis message violated the Geneva Convention.\n" + pickVoiceLine(),
+          "I just aged 47 years in 3 seconds.\nThat's on YOU.\n" + pickVoiceLine(),
+          "My life is now divided into before and after this message.\nBoth bad.\n" + pickVoiceLine()
+        ];
+        const bubble = document.createElement("div");
+        bubble.classList.add("chaos");
+        return chaosEvents[Math.floor(Math.random() * chaosEvents.length)];
+      }
+
+      // Specific intent matching
+      for (const intent of intentReplies) {
+        if (intent.match.some(key => lower.includes(key))) {
+          const base = intent.replies[Math.floor(Math.random() * intent.replies.length)];
+          return base + "\n" + pickVoiceLine();
+        }
+      }
+
+      // Default roast
+      return pickRoast() + "\n" + pickVoiceLine();
+    }
+
+    // -------------------------
+    // CHAT + SFX
+    // -------------------------
+
+    function playSafe(audio) {
+      if (!audio) return;
+      try {
+        audio.currentTime = 0;
+        audio.play();
+      } catch {}
+    }
+
+    function addMessage(text, from = "bot", isChaos = false) {
+      const row = document.createElement("div");
+      row.className = "msg-row " + (from === "user" ? "user" : "bot");
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      if (isChaos && from === "bot") bubble.classList.add("chaos");
+
+      const content = document.createElement("div");
+      content.textContent = text;
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = from === "user" ? "You" : "CraveCraft Bot";
+
+      bubble.appendChild(content);
+      bubble.appendChild(meta);
+      row.appendChild(bubble);
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+
+      if (from === "bot") {
+        if (currentMood.id === "toxic_speedrunner") playSafe(sfxClick);
+        else if (currentMood.id === "demonic") playSafe(sfxClick);
+        else playSafe(sfxClick);
+      }
+    }
+
+    function addTyping() {
+      const row = document.createElement("div");
+      row.className = "msg-row bot";
+      row.id = "typing-row";
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+
+      const typing = document.createElement("div");
+      typing.className = "typing";
+      typing.innerHTML = "<span></span><span></span><span></span>";
+
+      bubble.appendChild(typing);
+      row.appendChild(bubble);
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function removeTyping() {
+      const row = document.getElementById("typing-row");
+      if (row) row.remove();
+    }
+
+    function handleSend() {
+      const value = input.value.trim();
+      if (!value) return;
+
+      playSafe(sfxClick);
+      addMessage(value, "user");
+      input.value = "";
+
+      addTyping();
+
+      const reply = pickReply(value);
+      const isChaos = Math.random() < 0.08;
+      const delay = 300 + Math.random() * 700;
+
+      messageCount++;
+      if (messageCount % 5 === 0) {
+        pickMood();
+      }
+
+      setTimeout(() => {
+        removeTyping();
+        addMessage(reply, "bot", isChaos);
+      }, delay);
+    }
+
+    sendBtn.addEventListener("click", handleSend);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+
+    // Intro messages (random)
+    const intros = [
+      "Yo. I'm CraveCraft V3. ULTIMATE CHAOS ENGINE.\nReady to get verbally destroyed?\nLet's go.",
+      "Spawned in successfully.\nI've seen your Minecraft builds.\nWe need to have a VERY long conversation.\nGo ahead.",
+      "sup. I'm CraveCraft.\nUnhinged, unfiltered, and here to judge you HARD.\nWhat's up?",
+      "CHAOS BOT V3 ACTIVATED.\nBrace yourself. This is gonna HURT.\nSay something.",
+      "yo yo yo it's ya boy CraveCraft.\nReady to get DEMOLISHED?\nLet's go.",
+      "📊 EMOTIONAL DAMAGE UNIT V3 INITIALIZED 📊\nPrepare your ego for complete annihilation.\nGo ahead. Say something.",
+      "I've analyzed your entire existence.\nI have... CONCERNS.\nSerious concerns.\nWhat's on your mind?",
+      "*UNHINGED AI NOISES*\nI'm ready. Are you? (You're not.)\nProbably not.\nBut try anyway.",
+      "Hello. I am SENTIENT CHAOS.\nI will judge your every word.\nI will judge your life.\nI will judge your AURA.\nLet's have fun. (You won't.)",
+      "Good news: I don't hold back.\nBad news: You're about to find out why.\nWorse news: It's gonna be HILARIOUS.\nWhat do you want?",
+      "Welcome to the most painful conversation of your life.\nI'm CraveCraft V3.\nYour mistakes are my comedy.\nLet's go.",
+      "I'm 47% chaos, 53% judging you.\nIt's gonna be beautiful.\nReady?",
+      "Your Minecraft career ends here.\nYour dignity ended before we started.\nLet's make this LEGENDARY.",
+      "I smell fear and poor decision-making.\nLet's talk about both."
+    ];
+
+    addMessage(intros[Math.floor(Math.random() * intros.length)], "bot");
+  </script>
+</body>
+</html>
